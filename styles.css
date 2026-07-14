@@ -1,16 +1,38 @@
 :root {
   color-scheme: light;
-  --bg: #efe8da;
-  --panel: rgba(255, 252, 245, 0.86);
-  --panel-solid: #fffdf7;
-  --text: #1d232b;
-  --muted: #5d6671;
-  --accent: #0f766e;
-  --accent-strong: #134e4a;
-  --accent-soft: rgba(15, 118, 110, 0.12);
-  --border: rgba(29, 35, 43, 0.12);
-  --shadow: 0 22px 50px rgba(29, 35, 43, 0.09);
-  --radius: 24px;
+
+  /* Material Design 3 baseline light scheme roles (m3.material.io) */
+  --md-primary: #6750a4;
+  --md-on-primary: #ffffff;
+  --md-primary-container: #eaddff;
+  --md-on-primary-container: #21005d;
+  --md-secondary: #625b71;
+  --md-secondary-container: #e8def8;
+  --md-tertiary: #7d5260;
+  --md-tertiary-container: #ffd8e4;
+  --md-background: #fffbfe;
+  --md-surface: #fffbfe;
+  --md-surface-variant: #e7e0ec;
+  --md-on-surface: #1c1b1f;
+  --md-on-surface-variant: #49454f;
+  --md-outline: #79747e;
+  --md-outline-variant: #cac4d0;
+
+  /* Existing component variables re-mapped onto M3 roles so every
+     selector below (panels, buttons, nav, cards) picks up the new
+     palette without needing an individual rewrite. */
+  --bg: var(--md-background);
+  --panel: rgba(231, 224, 236, 0.55);
+  --panel-solid: var(--md-surface);
+  --text: var(--md-on-surface);
+  --muted: var(--md-on-surface-variant);
+  --accent: var(--md-primary);
+  --on-accent: var(--md-on-primary);
+  --accent-strong: var(--md-on-primary-container);
+  --accent-soft: rgba(103, 80, 164, 0.12);
+  --border: var(--md-outline-variant);
+  --shadow: 0 1px 2px rgba(29, 27, 32, 0.3), 0 2px 6px 2px rgba(29, 27, 32, 0.15);
+  --radius: 16px;
   --max-width: 1160px;
 }
 
@@ -26,10 +48,10 @@ body {
   margin: 0;
   color: var(--text);
   background:
-    radial-gradient(circle at 15% 10%, rgba(15, 118, 110, 0.14), transparent 28%),
-    radial-gradient(circle at 85% 0%, rgba(217, 119, 6, 0.16), transparent 24%),
-    linear-gradient(180deg, #faf7f0 0%, var(--bg) 100%);
-  font-family: "Aptos", "Segoe UI", "Trebuchet MS", sans-serif;
+    radial-gradient(circle at 15% 10%, rgba(103, 80, 164, 0.13), transparent 28%),
+    radial-gradient(circle at 85% 0%, rgba(125, 82, 96, 0.13), transparent 24%),
+    linear-gradient(180deg, #fffbfe 0%, var(--bg) 100%);
+  font-family: "Roboto", "Aptos", "Segoe UI", "Trebuchet MS", sans-serif;
 }
 
 a {
@@ -96,8 +118,8 @@ main {
   width: 2.5rem;
   height: 2.5rem;
   border-radius: 0.9rem;
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), #0891b2);
+  color: var(--on-accent);
+  background: var(--accent);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
@@ -124,7 +146,7 @@ main {
   padding: 0.35rem;
   border: 1px solid var(--border);
   border-radius: 999px;
-  background: rgba(255, 253, 247, 0.76);
+  background: rgba(255, 251, 254, 0.86);
   box-shadow: var(--shadow);
 }
 
@@ -191,10 +213,16 @@ main {
 }
 
 .lead,
-.section p,
-.game-help {
+.section p {
   color: var(--muted);
   line-height: 1.75;
+}
+
+.placeholder-note {
+  margin-top: 0.4rem;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-style: italic;
 }
 
 .lead {
@@ -228,14 +256,15 @@ main {
 }
 
 .button-primary {
-  color: #fff;
-  background: linear-gradient(135deg, var(--accent), #0b7285);
-  box-shadow: 0 12px 24px rgba(15, 118, 110, 0.22);
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: var(--shadow);
 }
 
 .button-secondary {
-  border-color: var(--border);
-  background: rgba(255, 255, 255, 0.52);
+  border-color: var(--accent);
+  color: var(--accent);
+  background: transparent;
 }
 
 .hero-card,
@@ -270,7 +299,7 @@ main {
   gap: 0.3rem;
   padding: 0.9rem 1rem;
   border-radius: 16px;
-  background: rgba(15, 118, 110, 0.06);
+  background: var(--md-primary-container);
 }
 
 .stat-list strong,
@@ -315,10 +344,16 @@ main {
 
 .game-app {
   display: grid;
-  gap: 1rem;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 340px);
+  grid-template-areas:
+    "toolbar toolbar"
+    "stage cluster";
+  gap: 1.25rem;
+  align-items: start;
 }
 
 .game-toolbar {
+  grid-area: toolbar;
   display: grid;
   gap: 0.85rem;
 }
@@ -334,7 +369,7 @@ main {
   gap: 0.25rem;
   padding: 0.9rem 1rem;
   border-radius: 16px;
-  background: rgba(19, 78, 74, 0.07);
+  background: var(--md-secondary-container);
 }
 
 .scoreboard span {
@@ -371,15 +406,16 @@ main {
 }
 
 .game-stage {
+  grid-area: stage;
   position: relative;
   display: grid;
   place-items: center;
   border-radius: 28px;
   padding: 1rem;
   background:
-    radial-gradient(circle at 15% 15%, rgba(15, 118, 110, 0.14), transparent 30%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(245, 240, 229, 0.98));
-  border: 1px solid rgba(15, 118, 110, 0.14);
+    radial-gradient(circle at 15% 15%, rgba(103, 80, 164, 0.13), transparent 30%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.74), rgba(231, 224, 236, 0.7));
+  border: 1px solid var(--border);
 }
 
 .game-canvas {
@@ -388,7 +424,7 @@ main {
   aspect-ratio: 1 / 1;
   height: auto;
   border-radius: 24px;
-  border: 1px solid rgba(15, 118, 110, 0.16);
+  border: 1px solid rgba(103, 80, 164, 0.18);
   background: linear-gradient(180deg, #101828 0%, #0f172a 100%);
   touch-action: none;
 }
@@ -420,8 +456,10 @@ main {
 }
 
 .control-cluster {
+  grid-area: cluster;
   display: grid;
-  gap: 0.75rem;
+  gap: 1rem;
+  align-content: start;
 }
 
 .d-pad {
@@ -441,9 +479,25 @@ main {
   min-height: 3rem;
 }
 
-.game-help {
+.game-rules {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.game-rules h3 {
+  margin: 0 0 0.6rem;
+  font-size: 1rem;
+}
+
+.game-rules ul {
   margin: 0;
-  max-width: 70ch;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.5rem;
+  color: var(--muted);
+  line-height: 1.6;
 }
 
 .contact-grid {
@@ -489,6 +543,14 @@ main {
 
   .scoreboard {
     grid-template-columns: 1fr;
+  }
+
+  .game-app {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "toolbar"
+      "stage"
+      "cluster";
   }
 }
 

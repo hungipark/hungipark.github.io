@@ -644,3 +644,332 @@ Step 1에 작성된 게임 추가 기능은 다음 루프들에 반영한다.
 - 개인정보 또는 콘텐츠 확인이 필요하면 `HITL_REQUIRED`로 전환한다.
 - GitHub 인증 또는 배포 권한 문제가 있으면 `BLOCKED`로 전환한다.
 
+## Change Request Loop Plan
+
+이 섹션은 Step 8에서 접수한 사용자 수정 요청(`CR-SET-20260714-01`, 상세는 `CHANGE_REQUEST.md` 참고)을 실행 가능한 루프로 구성한 것이다. 기존 섹션의 내용은 변경하지 않고 아래에 추가한다.
+
+- 기준선 커밋: `1f7bcb0`
+- 기준선 배포 URL: `https://hungipark.github.io`
+- 이번 단계에서는 코드 수정, commit, push, 재배포를 수행하지 않는다. Step 9부터 아래 루프를 순서대로 실행한다.
+
+### LOOP-1 (CR-001)
+
+- **Target**: 화면 D-pad 방향 버튼 클릭 시 게임이 즉시 시작되지 않는 버그 수정
+- **입력 자료**: `script.js:369-388`(D-pad 클릭 핸들러), `script.js:428-448`(키보드 핸들러, 참조용 정상 패턴)
+- **Act**: `directionButtons` 클릭 핸들러에 `if (!state.running && !state.gameOver) startLoop();` 로직 추가(키보드 핸들러와 동일 조건)
+- **Observe**: 시작 전/게임오버 상태에서 D-pad 클릭 시 "Ready"→"Running" 전환 여부, 기존 키보드/Start/Restart 동작 회귀 여부, 콘솔 오류 여부
+- **Reason**: 실패 시 `GAME_CONTROL` 또는 `JAVASCRIPT`로 분류
+- **Verifier**: 로컬 정적 서버 수동 조작 테스트, `node --check script.js`, 브라우저 콘솔 확인
+- **완료 기준**: CHANGE_REQUEST.md CR-001 완료 기준과 동일
+- **Retry 정책**: 최대 3회, 동일 fingerprint 2회 반복 시 중지
+- **Stop 조건**: 전체 회귀 테스트 통과 또는 Retry 한도 도달
+- **HITL 조건**: 없음
+- **예상 수정 파일**: `script.js`
+- **선행 Loop**: 없음
+- **다음 Loop**: LOOP-2
+- **상태**: `READY`
+
+### LOOP-2 (CR-004)
+
+- **Target**: 뱀 길이 3의 배수마다 몸통 색상 변경
+- **입력 자료**: `script.js:331-356`(drawSnake)
+- **Act**: 길이 기반 색상 팔레트 순환 로직을 `drawSnake`/상태 갱신부에 추가
+- **Observe**: 길이 3/6/9/12 도달 시 색상 변화, 재시작 시 초기화, 프레임 성능
+- **Reason**: 실패 시 `GAME_LOGIC` 분류
+- **Verifier**: 여러 판 수동 플레이 후 육안 비교, 콘솔 오류 확인
+- **완료 기준**: CHANGE_REQUEST.md CR-004 완료 기준과 동일(단, 정확 색상값은 HITL 확인 전까지 잠정값 사용)
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 색상 변화가 육안으로 확인되고 회귀 없음
+- **HITL 조건**: 정확한 색상 팔레트 값(선택 사항, 잠정값으로 진행 가능)
+- **예상 수정 파일**: `script.js`
+- **선행 Loop**: 없음(LOOP-1과 독립, 순서상 이후 배치)
+- **다음 Loop**: LOOP-3
+- **상태**: `READY`
+
+### LOOP-3 (CR-009)
+
+- **Target**: Contact 섹션 placeholder 정보 기입
+- **입력 자료**: `index.html:222-237`
+- **Act**: Email/Links 항목의 `[사람 확인 필요]`를 임의 placeholder 텍스트로 교체
+- **Observe**: 플레이스홀더 제거 여부, 레이아웃 유지 여부
+- **Reason**: 실패 시 `HTML_STRUCTURE` 또는 `CONTENT` 분류
+- **Verifier**: 렌더링 육안 확인
+- **완료 기준**: CHANGE_REQUEST.md CR-009 완료 기준과 동일
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 플레이스홀더 텍스트 반영 확인
+- **HITL 조건**: 없음
+- **예상 수정 파일**: `index.html`
+- **선행 Loop**: 없음
+- **다음 Loop**: LOOP-6
+- **상태**: `READY`
+
+### LOOP-4 (CR-005)
+
+- **Target**: 뱀 길이 10의 배수마다 폭 1.5배 증가
+- **입력 자료**: `script.js:331-356`, `86-100`
+- **Act**: HITL 확정 대기 — 확정 후 정의
+- **Observe**: HITL 확정 후 정의
+- **Reason**: 미확정
+- **Verifier**: HITL 확정 후 정의
+- **완료 기준**: HITL 확정 후 재정의
+- **Retry 정책**: 해당 없음(HITL 대기 중에는 Retry 적용 안 함)
+- **Stop 조건**: 사용자가 누적 방식/충돌판정 적용 여부/상한선을 확정할 때까지 대기
+- **HITL 조건**: CHANGE_REQUEST.md CR-005 "사람 확인 필요 항목" 전체
+- **예상 수정 파일**: `script.js`
+- **선행 Loop**: 없음(다른 Loop와 병행 대기 가능)
+- **다음 Loop**: LOOP-10(HITL 해결 후)
+- **상태**: `HITL_REQUIRED`
+
+### LOOP-5 (CR-006)
+
+- **Target**: 뱀 길이 5의 배수마다 이동 속도 0.05배씩 증가
+- **입력 자료**: `script.js:262-271`, `37`
+- **Act**: HITL 확정 대기 — 확정 후 정의(기존 점수 기반 속도 공식과의 관계 포함)
+- **Observe**: HITL 확정 후 정의
+- **Reason**: 미확정
+- **Verifier**: HITL 확정 후 정의
+- **완료 기준**: HITL 확정 후 재정의
+- **Retry 정책**: 해당 없음
+- **Stop 조건**: 사용자가 대체/병행 여부, 가속 수식, 하한 처리 방식을 확정할 때까지 대기
+- **HITL 조건**: CHANGE_REQUEST.md CR-006 "사람 확인 필요 항목" 전체
+- **예상 수정 파일**: `script.js`
+- **선행 Loop**: 없음
+- **다음 Loop**: LOOP-10(HITL 해결 후)
+- **상태**: `HITL_REQUIRED`
+
+### LOOP-6 (CR-002, 1차)
+
+- **Target**: Games 섹션에 게임 규칙 description 추가(1차, CR-005/006 제외 범위)
+- **입력 자료**: `index.html:135-220`, LOOP-1/LOOP-2 결과
+- **Act**: 조작법 + 승패조건 + 점수 규칙 + CR-004 색상 효과를 설명하는 텍스트를 games-section에 추가
+- **Observe**: 텍스트 노출 여부, 실제 동작과 문구 일치 여부
+- **Reason**: 실패 시 `CONTENT` 또는 `HTML_STRUCTURE` 분류
+- **Verifier**: 렌더링 확인, 실제 플레이와 문구 대조
+- **완료 기준**: CHANGE_REQUEST.md CR-002 완료 기준(1차 범위)
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 문구가 현재 확정된 규칙을 모두 반영
+- **HITL 조건**: CR-005/006 미확정 상태에서의 표기 방식
+- **예상 수정 파일**: `index.html`, `styles.css`
+- **선행 Loop**: LOOP-1, LOOP-2
+- **다음 Loop**: LOOP-7, LOOP-8
+- **상태**: `READY` (LOOP-1, LOOP-2 완료 후)
+
+### LOOP-7 (CR-008)
+
+- **Target**: Projects 카드에 게임 이름/규칙 설명 반영
+- **입력 자료**: `index.html:107-122`, LOOP-6 결과 텍스트
+- **Act**: 카드 1개의 제목=게임명, 본문=LOOP-6 규칙 텍스트로 교체
+- **Observe**: 플레이스홀더 제거 여부, 텍스트 일관성
+- **Reason**: 실패 시 `CONTENT` 분류
+- **Verifier**: 렌더링 확인
+- **완료 기준**: CHANGE_REQUEST.md CR-008 완료 기준
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 카드 반영 확인
+- **HITL 조건**: 게임 공식 명칭 확정
+- **예상 수정 파일**: `index.html`
+- **선행 Loop**: LOOP-6
+- **다음 Loop**: LOOP-11
+- **상태**: `READY` (게임명 확인 후 진행 권장)
+
+### LOOP-8 (CR-003)
+
+- **Target**: 조작 클러스터(D-pad)를 게임 우측에, 그 아래 규칙 텍스트 배치
+- **입력 자료**: `index.html:142-219`, `styles.css:316-447`, LOOP-6 결과
+- **Act**: `.game-app` grid를 데스크톱에서 2컬럼(캔버스/조작+규칙)으로 변경, 모바일에서는 세로 배치 유지
+- **Observe**: 375/768/1440px에서 레이아웃, 캔버스 리사이즈, 겹침/가로스크롤 여부
+- **Reason**: 실패 시 `CSS_RESPONSIVE` 분류
+- **Verifier**: 뷰포트별 수동 확인, 콘솔 오류 확인
+- **완료 기준**: CHANGE_REQUEST.md CR-003 완료 기준
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 3개 뷰포트 모두 정상
+- **HITL 조건**: "키보드" 표현이 D-pad를 의미하는지 재확인
+- **예상 수정 파일**: `index.html`, `styles.css`
+- **선행 Loop**: LOOP-6
+- **다음 Loop**: LOOP-9(디자인 확정 시 재조정), LOOP-11
+- **상태**: `READY` (LOOP-6 완료 후)
+
+### LOOP-9 (CR-007)
+
+- **Target**: 전체 사이트 디자인을 Material Design(M3) 참고로 리디자인
+- **입력 자료**: `styles.css` 전체, `https://m3.material.io/`
+- **Act**: HITL 확정 대기 — 확정 후 정의(색상 역할, 타이포그래피, elevation, 폰트, 브랜드 아이덴티티 유지 수준)
+- **Observe**: HITL 확정 후 정의
+- **Reason**: 미확정
+- **Verifier**: HITL 확정 후 정의
+- **완료 기준**: HITL 확정 후 재정의
+- **Retry 정책**: 해당 없음
+- **Stop 조건**: 사용자가 적용 범위를 확정할 때까지 대기
+- **HITL 조건**: CHANGE_REQUEST.md CR-007 "사람 확인 필요 항목" 전체
+- **예상 수정 파일**: `styles.css`, `index.html`, `script.js`(필요 시)
+- **선행 Loop**: 없음(LOOP-8 이후 적용 권장, 재작업 리스크 있음을 사용자에게 고지)
+- **다음 Loop**: LOOP-11
+- **상태**: `HITL_REQUIRED`
+
+### LOOP-10 (CR-002, 2차 + CR-005/CR-006 반영)
+
+- **Target**: CR-005/CR-006 HITL 해결 후 게임 로직 구현 및 규칙 설명 최종 갱신
+- **입력 자료**: LOOP-4, LOOP-5 HITL 확정 결과
+- **Act**: 폭/속도 로직 구현 후 LOOP-6 텍스트에 반영
+- **Observe**: 최종 규칙 설명과 실제 동작 일치 여부
+- **Reason**: 실패 시 `GAME_LOGIC` 또는 `CONTENT` 분류
+- **Verifier**: 플레이 테스트 + 텍스트 대조
+- **완료 기준**: CR-005/006/002 완료 기준 통합
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 통합 완료
+- **HITL 조건**: LOOP-4/LOOP-5 해결 필요
+- **예상 수정 파일**: `script.js`, `index.html`
+- **선행 Loop**: LOOP-4, LOOP-5
+- **다음 Loop**: LOOP-11
+- **상태**: `BLOCKED` (LOOP-4/5 HITL 대기)
+
+### LOOP-11 (전체 회귀 테스트)
+
+- **Target**: 모든 CR 반영 후 전체 사이트/게임 회귀 테스트
+- **입력 자료**: LOOP-1~10 결과물
+- **Act**: CHANGE_REQUEST.md 5절 회귀 테스트 목록 전체 수행
+- **Observe**: 전 섹션 렌더링, 내비게이션, 게임 조작, 콘솔 오류, 링크
+- **Reason**: 실패 항목에 따라 해당 분류로 회귀
+- **Verifier**: 375/768/1440px 수동 확인, 콘솔 확인, 로컬 서버 응답 확인
+- **완료 기준**: 회귀 테스트 전 항목 통과
+- **Retry 정책**: 실패 원인별 최대 3회
+- **Stop 조건**: 전체 통과
+- **HITL 조건**: 없음(단, 이전 단계 HITL 미해결 항목은 제외하고 진행 가능)
+- **예상 수정 파일**: 없음(검증 전용)
+- **선행 Loop**: LOOP-1, LOOP-2, LOOP-3, LOOP-6, LOOP-7, LOOP-8 (LOOP-9, LOOP-10은 확정 시 포함)
+- **다음 Loop**: LOOP-12
+- **상태**: `BLOCKED` (선행 Loop 완료 전)
+
+### LOOP-12 (GitHub Pages 호환성 검증)
+
+- **Target**: 변경 사항의 GitHub Pages 정적 호스팅 호환성 확인
+- **입력 자료**: 최종 `index.html`/`styles.css`/`script.js`
+- **Act**: 상대 경로, 외부 의존성, 절대 로컬 경로 여부 점검
+- **Observe**: 경로 오류, 외부 CDN 의존성(특히 LOOP-9에서 폰트 추가 시)
+- **Reason**: 실패 시 `DEPLOYMENT` 분류
+- **Verifier**: 경로 점검, 로컬 서버 실행 확인
+- **완료 기준**: AORR.md 기존 12절 GitHub Pages 호환성 루프 기준과 동일
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 통과
+- **HITL 조건**: 외부 폰트/CDN 도입 시 별도 승인 필요
+- **예상 수정 파일**: 없음(검증 전용)
+- **선행 Loop**: LOOP-11
+- **다음 Loop**: LOOP-13
+- **상태**: `BLOCKED`
+
+### LOOP-13 (재배포 승인)
+
+- **Target**: 변경 사항 커밋/푸시/GitHub Pages 재배포
+- **입력 자료**: LOOP-12 통과 결과
+- **Act**: 사용자 승인 후 commit, push, 배포 확인
+- **Observe**: 배포 URL HTTP 200, 실제 사이트 동작
+- **Reason**: 실패 시 `DEPLOYMENT` 또는 `GITHUB_PERMISSION` 분류
+- **Verifier**: `Invoke-WebRequest https://hungipark.github.io` 등
+- **완료 기준**: 배포 후 회귀 없음
+- **Retry 정책**: 최대 3회
+- **Stop 조건**: 배포 완료 확인
+- **HITL 조건**: 배포 승인은 항상 사람 확인 필요
+- **예상 수정 파일**: 없음
+- **선행 Loop**: LOOP-12
+- **다음 Loop**: 없음
+- **상태**: `DEPLOY_APPROVAL_REQUIRED`
+
+## Step 9 실행 로그 (Change Request Loop 재실행)
+
+이 섹션은 Step 9에서 위 Change Request Loop Plan을 실제로 실행한 결과다. 기존 루프 정의는 수정하지 않고 실행 결과만 아래에 추가한다.
+
+- **실행 시점**: 2026-07-14
+- **변경 전 commit**: `1f7bcb0`
+- **Verifier 도구 가용성**: Claude Code CLI(`F:\program\CLAUDE\claude.ps1`) 실행 불가 — `claude.exe` 바이너리 누락(`ENVIRONMENT` 분류). Grep 도구도 동일 원인으로 실패. 대체 Verifier로 `node --check`, 임시 Node 정적 서버 + `Invoke-WebRequest`, `Select-String`, 코드 리뷰를 사용
+
+### LOOP-1 (CR-001) → `PASSED`
+- Act: `directionButtons` 클릭 핸들러에 키보드 핸들러와 동일한 시작 조건 추가
+- Observe: `node --check` 통과, 코드 조건 일치 확인
+- Reason: 해당 없음(실패 없음)
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-2 (CR-004) → `PASSED`
+- Act: `BODY_COLOR_PALETTE` 추가, `drawSnake()`에서 길이 기반 `colorStage`로 몸통 색상 계산
+- Observe: `node --check` 통과, 길이 3/6/9 도달 시 `colorStage` 증가 수식 검증(코드 추적), `resetGame`에 의한 자동 초기화 확인
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-3 (CR-009) → `PASSED`
+- Act: Contact Email/Links를 `example.com` 계열 placeholder로 교체
+- Observe: 로컬 서버 HTTP 200, HTML 구조 확인
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-4 (CR-005) → `PASSED` (2026-07-14, 사용자 수치 확정 후)
+- 사용자 결정: 길이 10의 배수마다 폭 0.5씩 증가(1, 1.5, 2, 2.5...), 상한 없음, 시각적 렌더링에만 적용(구현 판단)
+- Act: `WIDTH_STEP`/`WIDTH_STEP_LENGTH` 상수 추가, `computeWidthMultiplier()` 구현, `drawSnake()`에서 세그먼트 크기·머리 눈 위치를 배수 기준으로 재계산(좌표/충돌판정은 미변경)
+- Observe: `node -e` 시뮬레이션으로 길이별 배수가 요청 수열과 일치함을 확인, `node --check` 통과
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `HITL_REQUIRED` → `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-5 (CR-006) → `PASSED` (2026-07-14, 사용자 수치 확정 후)
+- 사용자 결정: 길이 5의 배수마다 속도 0.05씩 증가(1, 1.05, 1.1...)
+- Act: `SPEED_STEP`/`SPEED_STEP_LENGTH` 상수 추가, `computeTickMs()` 구현(기존 점수 기반 가속 공식을 완전 대체), 먹이 섭취 시점과 `resetGame` 양쪽에 적용
+- Observe: `node -e` 시뮬레이션으로 속도 배수·tickMs가 하한(75ms)까지 정상 감소함을 확인, `node --check` 통과
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `HITL_REQUIRED` → `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-6 (CR-002, 1차) → `PASSED`
+- Act: `control-cluster` 내부에 `.game-rules` 블록 추가(조작법/승패조건/점수/시작·재시작·일시정지/CR-004 색상 효과 + CR-005/006 "예정" 명시), `styles.css`에 관련 스타일 추가, 미사용 `.game-help` 선택자 제거
+- Observe: 로컬 서버 HTTP 200, `script.js`에 `.game-rules`/`.game-help` 참조 없음을 `Select-String`으로 확인(JS 의존성 충돌 없음)
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED (1차)`
+
+### LOOP-7 (CR-008) → `PASSED`
+- Act: Projects 카드 1개를 게임명("지렁이 게임 (Snake)", 잠정값)/규칙 요약으로 채움
+- Observe: 로컬 서버 HTTP 200, CR-002 텍스트와의 일관성 확인
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-8 (CR-003) → `PASSED`
+- Act: `.game-app`을 grid-template-areas 기반 2컬럼(≥769px)/1컬럼(≤768px) 레이아웃으로 변경, `game-stage`/`game-toolbar`/`control-cluster`에 `grid-area`만 추가
+- Observe: 로컬 서버 HTTP 200, CSS 구조·중괄호 균형 확인, 769px 경계 컬럼 폭 수식 검토(가로 스크롤·겹침 없음)
+- Reason: 브라우저 실측(375/768/1440px 렌더링)은 미수행 — `TEST`/`ENVIRONMENT`(브라우저 부재)로 분류, 코드 검증만으로 `PASSED` 처리하되 사용자 수동 확인 필요 항목으로 별도 기록
+- Retry: 0회
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED` (브라우저 실측 보류)
+
+### LOOP-9 (CR-007) → `PASSED`
+- 사용자 결정: M3 색상 팔레트로 전면 교체(Primary/Secondary/Tertiary color roles 적용)
+- Act: `styles.css` `:root`의 색상 토큰을 M3 baseline light scheme으로 전면 교체(`--bg,--panel,--panel-solid,--text,--muted,--accent,--accent-strong,--accent-soft,--border,--shadow,--radius`가 모두 M3 역할 변수를 가리키도록 재매핑), 버튼을 M3 filled/outlined 컨벤션으로 변경, 사이트 전역에 남아있던 하드코딩된 구 팔레트(teal/amber) 값을 모두 M3 톤으로 교체, `font-family`에 `"Roboto"`를 CDN 없이 1순위로 추가(설치되어 있으면 사용, 없으면 기존 폴백)
+- Observe: CSS 중괄호 균형(87/87), 정적 서버 HTTP 200, `script.js` 회귀 없음
+- Reason: 브라우저 실측(색상 대비, 실제 렌더링) 미수행 — `ENVIRONMENT`(브라우저 부재)로 기록
+- Retry: 0회
+- 잔여 HITL: Roboto 외부 CDN 추가는 별도 승인 필요(현재 시스템 폰트로 대체 적용 중), 다크모드/Material You는 범위 밖
+- 상태 전이: `READY` → `ACTING` → `VERIFYING` → `PASSED` (브라우저 실측 보류)
+
+### LOOP-10 (CR-002 2차 + CR-005/006 반영) → `PASSED`
+- Act: `.game-rules`와 Projects 카드 설명에서 "예정" 표기였던 폭/속도 효과 문구를 확정 수식 설명으로 교체, 미사용 `.game-rules-pending` CSS 규칙 삭제
+- Observe: 정적 서버 HTTP 200, CSS 중괄호 균형(86/86) 재확인
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `BLOCKED` → `READY` → `ACTING` → `VERIFYING` → `PASSED`
+
+### LOOP-11 (전체 회귀 테스트) → `PASSED` (9개 항목 전체 대상, 브라우저 실측 제외)
+- Verifier: `node --check script.js`(통과), CSS 중괄호 균형(86/86), 임시 정적 서버 `index.html`/`styles.css`/`script.js` HTTP 200(매 Change Item마다 반복 확인, 통과), 키보드/스와이프/버튼 핸들러 로직 무변경 확인, 내비게이션 앵커 무변경 확인, `cards-grid`/`contact-grid`/`timeline-grid` 구조 무변경 확인, GitHub Pages 상대 경로·외부 CDN 미도입 확인, 충돌판정 좌표 로직 무변경 확인(CR-005는 렌더링 크기만 변경)
+- 미수행: 375/768/1440px 실브라우저 렌더링, 실제 클릭/터치 조작, 브라우저 콘솔 확인, 색상 대비 접근성 확인 — 환경상 불가(Step 7부터 동일한 한계), 사용자 수동 검수 필요
+- Reason(미수행 항목): `ENVIRONMENT`(브라우저 없음)
+- Retry: 0회
+- 상태 전이: `BLOCKED` → `VERIFYING` → `PASSED`(코드 레벨), 브라우저 실측은 배포 전후 수동 확인 권고 항목으로 이월
+
+### LOOP-12 (GitHub Pages 호환성 검증) → `PASSED`
+- Act: 상대 경로(`./styles.css`, `./script.js`) 확인, 외부 CDN/폰트 미도입 확인(Roboto는 시스템 폴백만 시도), 절대 로컬 경로 없음 확인, 백엔드 의존성 없음 확인
+- Observe: 모든 항목 통과
+- Reason: 해당 없음
+- Retry: 0회
+- 상태 전이: `BLOCKED` → `READY` → `VERIFYING` → `DEPLOY_READY`
+
+### LOOP-13 (재배포 승인) → `DEPLOY_APPROVAL_REQUIRED`
+- 사유: 로컬 변경·정적 검증·부분 회귀 테스트가 9개 Change Item 전체에 대해 완료되어 사용자에게 재배포 승인을 요청하는 단계로 전환. 단, 375/768/1440px 브라우저 실측은 이 환경에서 수행하지 못했음을 명시하고 사용자 승인 요청에 포함함(Step 7 loop-002/003 때와 동일한 환경적 한계)
+- 상태 전이: `BLOCKED` → `DEPLOY_APPROVAL_REQUIRED`
+

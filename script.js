@@ -5,6 +5,11 @@
   const BASE_TICK_MS = 145;
   const MIN_TICK_MS = 75;
   const SWIPE_THRESHOLD = 26;
+  const BODY_COLOR_PALETTE = ["#4ade80", "#38bdf8", "#f472b6", "#facc15"];
+  const WIDTH_STEP = 0.5;
+  const WIDTH_STEP_LENGTH = 10;
+  const SPEED_STEP = 0.05;
+  const SPEED_STEP_LENGTH = 5;
 
   const navToggle = document.querySelector(".nav-toggle");
   const primaryNav = document.querySelector(".primary-nav");
@@ -117,6 +122,15 @@
     state.food = candidate;
   }
 
+  function computeWidthMultiplier(snakeLength) {
+    return 1 + WIDTH_STEP * Math.floor(snakeLength / WIDTH_STEP_LENGTH);
+  }
+
+  function computeTickMs(snakeLength) {
+    const speedMultiplier = 1 + SPEED_STEP * Math.floor(snakeLength / SPEED_STEP_LENGTH);
+    return Math.max(MIN_TICK_MS, Math.round(BASE_TICK_MS / speedMultiplier));
+  }
+
   function resetGame(startRunning = false) {
     state.snake = [
       { x: 8, y: 10 },
@@ -128,7 +142,7 @@
     state.score = 0;
     state.gameOver = false;
     state.paused = false;
-    state.tickMs = BASE_TICK_MS;
+    state.tickMs = computeTickMs(state.snake.length);
     placeFood();
     setOverlay(false);
     updateHUD();
@@ -261,7 +275,7 @@
 
     if (ateFood) {
       state.score += 10;
-      state.tickMs = Math.max(MIN_TICK_MS, BASE_TICK_MS - Math.floor(state.score / 40) * 8);
+      state.tickMs = computeTickMs(state.snake.length);
       placeFood();
       commitHighScore();
       if (state.loopId !== null) {
@@ -330,23 +344,29 @@
 
   function drawSnake() {
     const cell = state.cellPx;
+    const colorStage = Math.floor(state.snake.length / 3);
+    const bodyColor = BODY_COLOR_PALETTE[colorStage % BODY_COLOR_PALETTE.length];
+    const widthMultiplier = computeWidthMultiplier(state.snake.length);
 
     state.snake.forEach((segment, index) => {
       const padding = index === 0 ? cell * 0.12 : cell * 0.18;
-      const size = cell - padding * 2;
-      const px = segment.x * cell + padding;
-      const py = segment.y * cell + padding;
+      const baseSize = cell - padding * 2;
+      const size = baseSize * widthMultiplier;
+      const centerX = segment.x * cell + cell / 2;
+      const centerY = segment.y * cell + cell / 2;
+      const px = centerX - size / 2;
+      const py = centerY - size / 2;
 
-      context.fillStyle = index === 0 ? "#22c55e" : "#4ade80";
+      context.fillStyle = index === 0 ? "#22c55e" : bodyColor;
       context.fillRect(px, py, size, size);
       context.fillStyle = "rgba(15, 23, 42, 0.15)";
       context.fillRect(px, py + size - 4, size, 4);
 
       if (index === 0) {
         context.fillStyle = "#0f172a";
-        const eyeSize = Math.max(3, cell * 0.08);
-        const eyeOffsetX = cell * 0.28;
-        const eyeOffsetY = cell * 0.28;
+        const eyeSize = Math.max(3, size * 0.08);
+        const eyeOffsetX = size * 0.28;
+        const eyeOffsetY = size * 0.28;
         context.beginPath();
         context.arc(px + eyeOffsetX, py + eyeOffsetY, eyeSize, 0, Math.PI * 2);
         context.arc(px + size - eyeOffsetX, py + eyeOffsetY, eyeSize, 0, Math.PI * 2);
@@ -383,6 +403,9 @@
     directionButtons.forEach((button) => {
       button.addEventListener("click", () => {
         handlePointerDirection(button.dataset.direction);
+        if (!state.running && !state.gameOver) {
+          startLoop();
+        }
       });
     });
 

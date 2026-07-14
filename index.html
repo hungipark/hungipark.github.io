@@ -111,8 +111,16 @@
         </div>
         <div class="cards-grid">
           <article class="info-card">
-            <h3>[사람 확인 필요]</h3>
-            <p>대표 프로젝트의 개요를 연결합니다.</p>
+            <h3>지렁이 게임 (Snake)</h3>
+            <p>
+              방향키·WASD·화면 버튼·스와이프로 조작하는 스네이크 게임입니다.
+              먹이를 먹으면 점수가 10점 오르고 몸 길이가 늘어나며, 벽이나 자기
+              몸에 부딪히면 게임이 종료됩니다. 몸 길이가 3의 배수가 될 때마다
+              몸통 색상이 바뀌고, 10의 배수마다 몸 폭이 0.5씩(1배, 1.5배, 2배...)
+              늘어나며, 5의 배수마다 이동 속도가 0.05배씩(1배, 1.05배, 1.1배...)
+              빨라집니다.
+            </p>
+            <p class="placeholder-note">게임 명칭은 확인 후 확정 예정입니다.</p>
           </article>
           <article class="info-card">
             <h3>[사람 확인 필요]</h3>
@@ -179,7 +187,7 @@
             </div>
           </div>
 
-          <div class="control-cluster" aria-label="모바일 게임 조작">
+          <div class="control-cluster" aria-label="게임 조작 및 규칙">
             <div class="d-pad">
               <span></span>
               <button type="button" class="direction-button" data-direction="up" aria-label="Up">
@@ -211,10 +219,29 @@
               </button>
               <span></span>
             </div>
-            <p class="game-help">
-              방향키 또는 WASD로 이동하고, 스와이프 또는 버튼으로 모바일 조작을
-              사용할 수 있습니다.
-            </p>
+            <div class="game-rules">
+              <h3>게임 규칙</h3>
+              <ul>
+                <li>방향키(↑↓←→), WASD, 화면의 방향 버튼, 스와이프로 이동합니다.</li>
+                <li>먹이를 먹으면 점수가 10점 오르고 몸 길이가 1칸 늘어납니다.</li>
+                <li>벽이나 자기 몸에 부딪히면 게임이 종료됩니다.</li>
+                <li>
+                  시작 전이나 게임 종료 후에는 키보드 방향키 또는 화면의 방향
+                  버튼을 누르면 바로 시작·재시작됩니다. Restart 버튼이나 R 키로도
+                  즉시 다시 시작할 수 있습니다.
+                </li>
+                <li>Pause 버튼 또는 Space 키로 일시정지하고 다시 이어할 수 있습니다.</li>
+                <li>몸 길이가 3의 배수가 될 때마다 몸통 색상이 바뀝니다.</li>
+                <li>
+                  몸 길이가 10의 배수가 될 때마다 몸 폭이 0.5씩 늘어납니다(1배,
+                  1.5배, 2배, 2.5배...).
+                </li>
+                <li>
+                  몸 길이가 5의 배수가 될 때마다 이동 속도가 0.05배씩 빨라집니다(1배,
+                  1.05배, 1.1배, 1.15배...).
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </section>
@@ -227,11 +254,17 @@
         <div class="contact-grid">
           <article class="info-card">
             <h3>Email</h3>
-            <p>[사람 확인 필요]</p>
+            <p><a href="mailto:hello@example.com">hello@example.com</a></p>
+            <p class="placeholder-note">임시 정보입니다. 실제 연락처 확인 후 교체 예정입니다.</p>
           </article>
           <article class="info-card">
             <h3>Links</h3>
-            <p>[사람 확인 필요] GitHub, LinkedIn, Blog 링크를 연결합니다.</p>
+            <p>
+              <a href="https://github.com/example" rel="noopener">GitHub</a> ·
+              <a href="https://www.linkedin.com/in/example" rel="noopener">LinkedIn</a> ·
+              <a href="https://example.com/blog" rel="noopener">Blog</a>
+            </p>
+            <p class="placeholder-note">임시 정보입니다. 실제 연락처 확인 후 교체 예정입니다.</p>
           </article>
         </div>
       </section>
