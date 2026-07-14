@@ -937,3 +937,68 @@
 - 마지막 정상 배포 commit/URL: `1f7bcb0`, `https://hungipark.github.io` (Step 9 변경분은 아직 커밋 전)
 - 다음 Step에서 실행할 Loop: 사용자 재배포 승인 시 `LOOP-13`(commit → push → GitHub Pages 배포 → 배포 후 검증)
 - Rollback 기준: 사용자가 배포를 원하지 않을 경우 `git checkout 1f7bcb0 -- index.html script.js styles.css`로 코드 3개 파일만 기준선으로 되돌릴 수 있음(사용자 승인 필요, 임의 실행 금지). `CHANGE_REQUEST.md`/`AORR.md`/`MEMORY.md`는 계획 문서이므로 되돌리지 않음
+
+### Step 9 배포 실행 (2026-07-14, 사용자 승인 후)
+
+- 사용자가 "예, 지금 배포"를 승인함
+
+#### Loop ID
+- `loop-015` (AORR `LOOP-13`, 재배포)
+
+#### Change Item ID
+- 전체(CR-001~CR-009)
+
+#### 시작 및 종료 상태
+- 시작: `DEPLOY_APPROVAL_REQUIRED` / 종료: `DEPLOYED`
+
+#### 가설
+- Step 7에서 이미 검증된 동일한 push 경로(credential manager 인증)를 사용하면 이번에도 정상적으로 push되고 GitHub Pages가 자동으로 재빌드될 것이다
+
+#### Act
+1. `github_token.txt`, `env_settings.txt`, `.env` 등 비밀정보 파일이 없음을 확인(`Get-ChildItem -Force`)하고 추적 여부도 확인(없음)
+2. `git diff`에서 token/secret/password 문자열 없음을 확인
+3. `git add index.html script.js styles.css CHANGE_REQUEST.md AORR.md MEMORY.md` (개별 파일명 지정, `-A` 미사용)
+4. `git commit`(Change Request ID와 9개 항목 요약 포함)
+5. `git push origin main`
+6. `curl`로 배포 URL 폴링(백그라운드, 최대 200초) 후 M3 토큰 반영 확인
+
+#### 변경 파일
+- `index.html`, `script.js`, `styles.css`, `CHANGE_REQUEST.md`, `AORR.md`, `MEMORY.md`
+
+#### Verifier
+- `git ls-remote origin HEAD`(사전 인증 확인), `git push`(exit 0), `curl -s -o /dev/null -w "%{http_code}"`로 `/`, `/styles.css`, `/script.js` 3개 경로 HTTP 200 확인, `styles.css` 본문에 `6750a4`(M3 primary) 포함 확인, `script.js` 로컬·배포본 바이트 수 일치(14511) 확인, `index.html`에서 "지렁이 게임 (Snake)", "게임 규칙", `hello@example.com` 텍스트 존재 확인
+
+#### 결과
+- 통과. push 직후에는 CDN이 이전 버전(구 팔레트, 8599바이트)을 서빙했으나 약 45초 후 재확인 시 새 버전으로 전환됨
+
+#### exit code
+- 0 (push, curl 폴링 모두)
+
+#### 오류 fingerprint
+- 없음(초기 CDN 캐시 지연은 오류가 아니라 정상적인 전파 시간)
+
+#### Retry 횟수
+- 0(폴링 대기만 있었고 실패로 인한 재시도는 없었음)
+
+#### 다음 Loop
+- 없음(이번 Change Request 완료). 다음 사용자 요청 시 새 Change Request로 시작
+
+#### 현재 정상 commit 후보
+- **`50b6762`** (신규 마지막 정상 배포 commit)
+
+#### Rollback 기준
+- 배포 후 문제가 발견되면 `git revert 50b6762` 또는 `git push` 되돌리기로 대응(사용자 승인 필요, 임의 실행 금지). 기준선은 `1f7bcb0`에서 `50b6762`로 갱신됨
+
+#### 사람 확인 필요 항목
+- 375/768/1440px 실제 브라우저 렌더링, 색상 대비, 실제 클릭/터치 조작, 콘솔 오류 확인 — 배포 후 사용자가 직접 확인 권장
+- 색상 팔레트·게임명 잠정값 확인
+- Roboto 외부 CDN 추가 여부(현재 시스템 폰트로만 대체 적용 중)
+
+### 최종 상태
+
+- **전체 상태: `DEPLOYED`**
+- **마지막 정상 배포 commit**: `50b6762`
+- **마지막 정상 배포 URL**: `https://hungipark.github.io`
+- 모든 Change Item(CR-001~CR-009) `DEPLOYED`
+- HITL_REQUIRED: 없음
+- 배포 후 권장 확인 사항: 위 "사람 확인 필요 항목" 참고(브라우저 실측, 잠정값 확인)

@@ -38,15 +38,15 @@ CV/이력서/PDF 등 문서 자료 언급은 없었고, 저장소 내에도 그�
 
 | ID | 요약 | 분류 | 위험도 | 상태 | HITL |
 |---|---|---|---|---|---|
-| CR-001 | 시작/재시작이 키보드·화면 D-pad 버튼 모두에서 즉시 동작해야 함 (D-pad 클릭 시 시작 안 되는 버그 확인됨) | BUG, GAME_CONTROL | LOW | **PASSED** (Step 9) | 아니오 |
-| CR-002 | Games 섹션에 게임 규칙 description 추가 | CONTENT, GAME_STATE, UI_UX | LOW-MEDIUM | **PASSED (1차)**, 2차 갱신은 CR-005/006 해결 후 | 부분적(표기 방식은 "예정 표기"로 진행) |
-| CR-003 | 조작 버튼(D-pad)을 게임 우측에, 그 아래 규칙 텍스트 배치 | UI_UX, RESPONSIVE | MEDIUM | **PASSED** (Step 9, 브라우저 실측 미수행) | 해석 확인 필요(진행은 함) |
-| CR-004 | 뱀 길이 3의 배수마다 꼬리 색상 변경 | GAME_ENTITY, GAME_EFFECT | LOW-MEDIUM | **PASSED** (Step 9) | 색상값 잠정 사용 |
-| CR-005 | 뱀 길이 10의 배수마다 폭 0.5씩 증가(1, 1.5, 2, 2.5...) | GAME_ENTITY, GAME_LOGIC | LOW(수치 확정 후) | **PASSED** (2026-07-14, 사용자 수치 확정 반영) | 해결됨 |
-| CR-006 | 뱀 길이 5의 배수마다 속도 0.05배씩 증가(1, 1.05, 1.1...) | GAME_LOGIC | LOW(수치 확정 후) | **PASSED** (2026-07-14, 기존 점수 기반 속도 공식 대체) | 해결됨 |
-| CR-007 | 전체 디자인을 Material Design(M3) 참고 리디자인 | UI_UX, REFACTOR, SPEC_CHANGE | HIGH | **PASSED** (2026-07-14 구현 완료, 브라우저 실측 미수행) | 폰트 CDN만(별도 승인 대기) |
-| CR-008 | Projects 카드: 이름=게임명, 소개=게임 규칙 | CONTENT, INFORMATION_ARCHITECTURE | LOW | **PASSED** (게임 명칭 잠정값 사용, 확인 필요) | 게임명만 |
-| CR-009 | Contact 섹션 임의 placeholder 정보 기입 | CONTENT | LOW | **PASSED** (Step 9) | 아니오 |
+| CR-001 | 시작/재시작이 키보드·화면 D-pad 버튼 모두에서 즉시 동작해야 함 (D-pad 클릭 시 시작 안 되는 버그 확인됨) | BUG, GAME_CONTROL | LOW | **DEPLOYED** (`50b6762`) | 아니오 |
+| CR-002 | Games 섹션에 게임 규칙 description 추가 | CONTENT, GAME_STATE, UI_UX | LOW-MEDIUM | **DEPLOYED** (`50b6762`) | 아니오(폭/속도 반영 완료) |
+| CR-003 | 조작 버튼(D-pad)을 게임 우측에, 그 아래 규칙 텍스트 배치 | UI_UX, RESPONSIVE | MEDIUM | **DEPLOYED** (`50b6762`, 브라우저 실측은 미수행) | 해석 확인 필요(진행은 함) |
+| CR-004 | 뱀 길이 3의 배수마다 꼬리 색상 변경 | GAME_ENTITY, GAME_EFFECT | LOW-MEDIUM | **DEPLOYED** (`50b6762`) | 색상값 잠정 사용 |
+| CR-005 | 뱀 길이 10의 배수마다 폭 0.5씩 증가(1, 1.5, 2, 2.5...) | GAME_ENTITY, GAME_LOGIC | LOW | **DEPLOYED** (`50b6762`) | 아니오 |
+| CR-006 | 뱀 길이 5의 배수마다 속도 0.05배씩 증가(1, 1.05, 1.1...) | GAME_LOGIC | LOW | **DEPLOYED** (`50b6762`) | 아니오 |
+| CR-007 | 전체 디자인을 Material Design(M3) 참고 리디자인 | UI_UX, REFACTOR, SPEC_CHANGE | HIGH | **DEPLOYED** (`50b6762`, 브라우저 실측 미수행) | 폰트 CDN만(별도 승인 대기) |
+| CR-008 | Projects 카드: 이름=게임명, 소개=게임 규칙 | CONTENT, INFORMATION_ARCHITECTURE | LOW | **DEPLOYED** (`50b6762`, 게임 명칭 잠정값) | 게임명만 |
+| CR-009 | Contact 섹션 임의 placeholder 정보 기입 | CONTENT | LOW | **DEPLOYED** (`50b6762`) | 아니오 |
 
 ---
 
@@ -501,11 +501,13 @@ CV/이력서/PDF 등 문서 자료 언급은 없었고, 저장소 내에도 그�
 - 게임 로직: 충돌 판정 좌표 계산 로직 미변경 확인(CR-005는 렌더링 크기만 변경), `resetGame` 시 길이/색상/폭/속도 모두 기본값으로 복귀하는 것을 코드 추적으로 확인
 - **미수행 항목(환경 한계, Step 7부터 동일)**: 375px/768px/1440px 실제 브라우저 렌더링, 실제 마우스/터치 클릭 조작, 브라우저 콘솔 확인, 색상 대비 접근성 확인 — 이 환경에 브라우저가 없어 수행 불가. 배포 전후 사용자 수동 검수 필요
 
-## 13. 현재 상태 (Step 9 최종 갱신)
+## 13. 현재 상태 (Step 9 최종 — 배포 완료)
 
-**전체 상태: `CHANGE_PLANNED` → 로컬 변경 전체 완료, 배포 승인 대기**
+**전체 상태: `DEPLOYED`**
 
-- PASSED: CR-001, CR-002(1·2차), CR-003, CR-004, CR-005, CR-006, CR-007, CR-008, CR-009 (9개 전체) — 로컬 코드 변경, 정적 검증, 부분 회귀 테스트 완료
-- HITL_REQUIRED: 없음(모두 해결됨). 단, 섹션 10의 "잔여 확인 항목"(잠정값들, 폰트 CDN, 브라우저 실측)은 배포 여부를 막지 않는 권고 사항으로 남김
-- **배포 방침(사용자 확정)**: 전체 완료 후 한 번에 배포하기로 결정함 — 조건 충족되어 사용자에게 재배포 승인 요청 예정
-- commit/push/재배포는 아직 수행하지 않았으며, 사용자 승인 후 진행
+- DEPLOYED: CR-001, CR-002(1·2차), CR-003, CR-004, CR-005, CR-006, CR-007, CR-008, CR-009 (9개 전체)
+- **새 commit**: `50b6762` ("Implement CR-SET-20260714-01: game control fix, snake growth effects, Games rules, Material Design 3 redesign")
+- **push 결과**: `1f7bcb0..50b6762 main -> main` 성공
+- **배포 확인**: `https://hungipark.github.io`, `/styles.css`, `/script.js` 모두 HTTP 200. `styles.css`에 M3 primary 토큰(`#6750a4`) 반영 확인. `script.js`가 로컬과 배포본 모두 14511바이트로 완전히 일치. `index.html`에서 "지렁이 게임 (Snake)", "게임 규칙", `hello@example.com` 등 신규 콘텐츠가 실제 배포본에 존재함을 `curl`로 확인
+- HITL_REQUIRED: 없음. 섹션 10의 "잔여 확인 항목"(색상/게임명 잠정값, Roboto CDN 미승인, 브라우저 실측 미수행)은 배포 후 사용자 수동 확인 권고 사항으로 남김
+- 마지막 정상 배포 commit/URL 갱신: `50b6762`, `https://hungipark.github.io`

@@ -969,7 +969,11 @@ Step 1에 작성된 게임 추가 기능은 다음 루프들에 반영한다.
 - Retry: 0회
 - 상태 전이: `BLOCKED` → `READY` → `VERIFYING` → `DEPLOY_READY`
 
-### LOOP-13 (재배포 승인) → `DEPLOY_APPROVAL_REQUIRED`
-- 사유: 로컬 변경·정적 검증·부분 회귀 테스트가 9개 Change Item 전체에 대해 완료되어 사용자에게 재배포 승인을 요청하는 단계로 전환. 단, 375/768/1440px 브라우저 실측은 이 환경에서 수행하지 못했음을 명시하고 사용자 승인 요청에 포함함(Step 7 loop-002/003 때와 동일한 환경적 한계)
-- 상태 전이: `BLOCKED` → `DEPLOY_APPROVAL_REQUIRED`
+### LOOP-13 (재배포 승인) → `DEPLOYED`
+- 사유: 사용자가 재배포를 명시적으로 승인함("예, 지금 배포")
+- Act: `index.html`, `script.js`, `styles.css`, `CHANGE_REQUEST.md`, `AORR.md`, `MEMORY.md` 6개 파일을 stage, commit `50b6762` 생성, `origin main`에 push
+- Observe: `git push` 결과 `1f7bcb0..50b6762 main -> main` 성공, `https://hungipark.github.io`/`/styles.css`/`/script.js` 모두 HTTP 200, `styles.css`에 M3 primary 토큰(`#6750a4`) 포함 확인, `script.js`가 로컬·배포본 동일하게 14511바이트로 일치, `index.html`에서 신규 콘텐츠("지렁이 게임 (Snake)", "게임 규칙", `hello@example.com`) 확인
+- Reason: 해당 없음(배포 성공)
+- Retry: 0회(GitHub Pages 반영까지 폴링 대기만 발생, 45초 후 즉시 반영 확인됨)
+- 상태 전이: `DEPLOY_APPROVAL_REQUIRED` → `DEPLOYED`
 
